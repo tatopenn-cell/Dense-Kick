@@ -1,4 +1,4 @@
-[package]
+﻿[package]
 name = "dense_kick"
 version = "0.1.0"
 edition = "2021"
@@ -26,17 +26,17 @@ thiserror = "1.0"
 log = "0.4"
 env_logger = "0.10"
 
+[features]
+default = ["vst3", "standalone"]
+vst3 = ["dep:nih_plug/vst3"]
+standalone = ["dep:nih_plug/standalone"]
+
 [profile.release]
 lto = true
 opt-level = 3
 codegen-units = 1
 panic = "abort"
 strip = "symbols"
-
-
-
-
-
 
 [dev-dependencies]
 criterion = { version = "0.5", features = ["html_reports"] }
@@ -45,13 +45,3 @@ hound = "3.5"
 [[bench]]
 name = "dsp_bench"
 harness = false
-
-
-
-
-
-
-
-
-
-
