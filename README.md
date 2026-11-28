@@ -1,5 +1,12 @@
 # DenseKick
 
+[![Build Status](https://github.com/tatopenn-cell/Dense-Kick/actions/workflows/build.yml/badge.svg)](https://github.com/tatopenn-cell/Dense-Kick/actions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Rust](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org)
+[![VST3](https://img.shields.io/badge/VST3-supported-blue.svg)](https://github.com/steinbergmedia/vst3sdk)
+[![CLAP](https://img.shields.io/badge/CLAP-supported-green.svg)](https://github.com/free-audio/clap)
+
+
 **Kick drum synthesizer with Dense-Armor safety primitives** — VST3 / CLAP / Standalone
 
 Built with Rust + `nih-plug`, DSP from `fundsp`, safety primitives ported from Python [Dense-Armor](https://github.com/tatopenn-cell/Dense-Armor).
