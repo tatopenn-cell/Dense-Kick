@@ -1,0 +1,79 @@
+/* src/style.css */
+.main-container {
+    padding: 20px;
+    spacing: 16px;
+    background: #1e1e23;
+    color: #e0e0e0;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    width: 420px;
+}
+
+.header {
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #333;
+}
+
+.title { font-weight: 700; }
+.version { align-self: flex-end; }
+
+.section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #888;
+    margin: 8px 0 4px 0;
+    font-weight: 600;
+}
+
+.section { spacing: 8px; }
+
+.param-row {
+    horizontal-align: space-between;
+    height: 28px;
+}
+
+.param-label {
+    width: 110px;
+    font-size: 12px;
+    color: #ccc;
+}
+
+.param-value {
+    width: 60px;
+    text-align: right;
+    font-size: 12px;
+    color: #aaa;
+    font-variant-numeric: tabular-nums;
+}
+
+.preset-row { height: 32px; }
+.section-label { width: 110px; font-size: 12px; color: #ccc; }
+
+/* Slider styling */
+.slider {
+    flex: 1;
+    height: 20px;
+}
+.slider .track { background: #333; border-radius: 2px; }
+.slider .fill { background: linear-gradient(90deg, #4a9eff, #6fff); border-radius: 2px; }
+.slider .handle { background: white; border: none; box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+
+/* ComboBox */
+.combobox { flex: 1; max-width: 200px; }
+.combobox .button { background: #2a2a30; border: 1px solid #444; color: #ddd; }
+.combobox .dropdown { background: #25252a; border: 1px solid #444; }
+
+/* Checkbox */
+.checkbox-row { align-items: center; }
+.checkbox-label { font-size: 12px; color: #ccc; margin-left: 8px; }
+
+/* Safety monitor */
+.safety-section { border-top: 1px solid #333; padding-top: 12px; margin-top: 8px; }
+.monitor-row { align-items: center; justify-content: space-between; }
+.monitor-label { font-size: 11px; color: #888; }
+.health-value { font-weight: 600; font-size: 12px; }
+
+/* Scroll if needed */
+.scrollable { overflow-y: auto; }

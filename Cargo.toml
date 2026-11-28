@@ -1,0 +1,40 @@
+[package]
+name = "dense_kick"
+version = "0.1.0"
+edition = "2021"
+description = "Kick drum synthesizer with Dense-Armor safety primitives"
+license = "MIT"
+repository = "https://github.com/TUO-USERNAME/DenseKick"
+categories = ["audio", "plugins", "vst3", "clap"]
+keywords = ["vst", "clap", "kick", "drum", "synthesizer", "dense-armor"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "dense_kick"
+
+[dependencies]
+nih-plug = { version = "0.8", features = ["vst3", "clap", "standalone", "vizia"] }
+nih-plug-vizia = "0.8"
+fundsp = "0.17"
+atomic_float = "0.17"
+ndarray = "0.16"
+realfft = "4.0"
+rand = "0.8"
+rand_distr = "0.4"
+anyhow = "1.0"
+thiserror = "1.0"
+log = "0.4"
+env_logger = "0.10"
+
+[profile.release]
+lto = true
+opt-level = 3
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+
+[features]
+default = ["vst3", "clap", "standalone"]
+vst3 = ["nih-plug/vst3"]
+clap = ["nih-plug/clap"]
+standalone = ["nih-plug/standalone"]
