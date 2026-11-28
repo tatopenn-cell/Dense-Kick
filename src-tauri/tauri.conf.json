@@ -1,0 +1,53 @@
+﻿{
+  \"\": \"https://schema.tauri.app/config/2.0.0\",
+  \"identifier\": \"com.densearmor.densekick\",
+  \"name\": \"DenseKick\",
+  \"version\": \"0.1.0\",
+  \"build\": {
+    \"frontendDist\": \"../build\",
+    \"devUrl\": \"http://localhost:1420\",
+    \"beforeDevCommand\": \"pnpm dev\",
+    \"beforeBuildCommand\": \"pnpm build\"
+  },
+  \"app\": {
+    \"windows\": [
+      {
+        \"title\": \"DenseKick\",
+        \"width\": 900,
+        \"height\": 650,
+        \"minWidth\": 700,
+        \"minHeight\": 550,
+        \"resizable\": true,
+        \"fullscreen\": false,
+        \"decorations\": true,
+        \"transparent\": false,
+        \"center\": true
+      }
+    ],
+    \"security\": {
+      \"csp\": \"default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'\"
+    }
+  },
+  \"bundle\": {
+    \"active\": true,
+    \"targets\": \"all\",
+    \"icon\": [
+      \"icons/32x32.png\",
+      \"icons/128x128.png\",
+      \"icons/128x128@2x.png\",
+      \"icons/icon.icns\",
+      \"icons/icon.ico\"
+    ],
+    \"resources\": [],
+    \"externalBin\": [],
+    \"copyright\": \"© 2024 DenseArmor\",
+    \"category\": \"Audio\",
+    \"shortDescription\": \"Kick drum synthesizer with Dense-Armor safety\",
+    \"longDescription\": \"DenseKick is a kick drum synthesizer plugin with Dense-Armor safety primitives including HealthMonitor, SafetyGuard, and AnomalyGate.\"
+  },
+  \"plugins\": {
+    \"dialog\": {},
+    \"fs\": {},
+    \"opener\": {}
+  }
+}
