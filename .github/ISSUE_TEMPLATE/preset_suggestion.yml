@@ -1,0 +1,33 @@
+---
+name: Preset Suggestion
+about: Suggest a new kick preset
+title: "[PRESET] "
+labels: ["preset"]
+---
+
+## Preset Name
+<!-- e.g., "Modern Trap", "Vintage Rock" -->
+
+## Parameters
+| Parameter | Value |
+|-----------|-------|
+| Pitch Start (Hz) | |
+| Pitch Drop (st) | |
+| Pitch Decay (ms) | |
+| Attack (ms) | |
+| Decay (ms) | |
+| Release (ms) | |
+| Filter Freq (Hz) | |
+| Filter Q | |
+| Filter Env Amt (%) | |
+| Noise Type | |
+| Noise Mix (%) | |
+| Noise Decay (ms) | |
+| Drive (dB) | |
+| Output Gain (dB) | |
+
+## Character Description
+<!-- What style of kick is this? What genre? -->
+
+## Reference
+<!-- Link to track/sound this emulates -->

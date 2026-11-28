@@ -1,0 +1,29 @@
+---
+name: Bug Report
+about: Report a bug in DenseKick
+title: "[BUG] "
+labels: ["bug"]
+---
+
+## Description
+<!-- Clear description of the bug -->
+
+## Steps to Reproduce
+1. 
+2. 
+3. 
+
+## Expected Behavior
+<!-- What should happen -->
+
+## Actual Behavior
+<!-- What actually happens -->
+
+## Environment
+- OS: [Windows/Linux/macOS]
+- DAW: [REAPER/Bitwig/Ableton/Other]
+- Format: [VST3/CLAP/Standalone]
+- DenseKick version: [commit hash or release tag]
+
+## Additional Context
+<!-- Logs, screenshots, audio recordings -->
