@@ -1,4 +1,4 @@
-﻿[package]
+[package]
 name = "dense_kick"
 version = "0.1.0"
 edition = "2021"
@@ -28,8 +28,8 @@ env_logger = "0.10"
 
 [features]
 default = ["vst3", "standalone"]
-vst3 = ["dep:nih_plug/vst3"]
-standalone = ["dep:nih_plug/standalone"]
+vst3 = ["nih_plug/vst3"]
+standalone = ["nih_plug/standalone"]
 
 [profile.release]
 lto = true
@@ -45,3 +45,5 @@ hound = "3.5"
 [[bench]]
 name = "dsp_bench"
 harness = false
+
+

@@ -1,4 +1,4 @@
-name: Build DenseKick VST3/CLAP/Standalone
+﻿name: Build DenseKick VST3/CLAP/Standalone
 
 on:
   push:
@@ -29,7 +29,7 @@ jobs:
         run: cargo clippy --all-targets --all-features -- -D warnings 2>&1 | head -100
 
   build-linux:
-    name: Linux (VST3 + CLAP + Standalone)
+    name: Linux (VST3 + Standalone)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: lint
@@ -98,8 +98,8 @@ jobs:
           path: artifacts/linux/
           retention-days: 30
 
-    build-windows:
-    name: Windows (VST3 + CLAP + Standalone .exe)
+  build-windows:
+    name: Windows (VST3 + Standalone .exe)
     runs-on: windows-latest
     timeout-minutes: 30
     needs: lint
@@ -141,7 +141,7 @@ jobs:
           retention-days: 30
 
   build-macos:
-    name: macOS (VST3 + CLAP + Standalone)
+    name: macOS (VST3 + Standalone)
     runs-on: macos-latest
     timeout-minutes: 30
     needs: lint
@@ -208,11 +208,6 @@ jobs:
         with:
           files: artifacts/*.zip
           generate_release_notes: true
-
-
-
-
-
 
 
 

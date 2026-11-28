@@ -2,13 +2,14 @@
 // GUI per DenseKick usando Vizia (incluso in nih-plug-vizia)
 
 use crate::params::{KickParams, NoiseTypeParam, PresetParam};
+use nih_plug::prelude::Editor;
+use nih_plug_vizia::create_vizia_editor;
 use nih_plug_vizia::vizia::prelude::*;
 use nih_plug_vizia::vizia::vg::Paint;
 use std::sync::Arc;
 
 pub struct DenseKickGui {
     params: Arc<KickParams>,
-    // Cache per visualizzazione health meter
     health_text: String,
     clipped_count: u32,
     anomaly_count: u32,
@@ -25,38 +26,42 @@ impl DenseKickGui {
     }
 }
 
-impl View for DenseKickGui {
-    fn element(&self) -> Option<&'static str> {
-        Some("densekick-gui")
-    }
-
-    fn draw(&self, cx: &mut DrawContext, canvas: &mut Canvas) {
-        // Background
-        let bounds = cx.bounds();
-        let bg_color = Color::rgb(30, 30, 35);
-        canvas.fill_rect(bounds, &Paint::color(bg_color));
-
-        // Titolo
-        canvas.draw_text(
-            &TextSpan::new("DenseKick")
-                .font_family("sans-serif")
-                .font_size(24.0)
-                .color(Color::white()),
-            bounds.top_left() + Vec2::new(20.0, 20.0),
-        );
-
-        // Subtitle
-        canvas.draw_text(
-            &TextSpan::new("Kick Synthesizer • Dense-Armor Safety")
-                .font_family("sans-serif")
-                .font_size(11.0)
-                .color(Color::rgb(150, 150, 160)),
-            bounds.top_left() + Vec2::new(20.0, 50.0),
-        );
+impl Editor for DenseKickGui {
+    fn spawn(
+        self: Box<Self>,
+        _async_executor: AsyncExecutor<Self>,
+        _parent: Option<RawWindowHandle>,
+    ) -> Box<dyn EditorInstance> {
+        Box::new(ViziaEditorInstance::new(self))
     }
 }
 
-// Widget parametro generico
+struct ViziaEditorInstance {
+    gui: DenseKickGui,
+}
+
+impl ViziaEditorInstance {
+    fn new(gui: DenseKickGui) -> Self {
+        Self { gui }
+    }
+}
+
+impl EditorInstance for ViziaEditorInstance {
+    fn run(&mut self) {
+        let cx = &mut Context::default();
+        build_gui(cx, self.gui.params.clone());
+        style(cx);
+
+        Application::new(cx, |cx| {
+            build_gui(cx, self.gui.params.clone());
+            style(cx);
+        })
+        .run();
+    }
+
+    fn close(&mut self) {}
+}
+
 fn param_slider(cx: &mut Context, label: &str, param: &FloatParam, normalized: f32) {
     HStack::new(cx, |cx| {
         Label::new(cx, label).class("param-label");
@@ -71,10 +76,8 @@ fn param_slider(cx: &mut Context, label: &str, param: &FloatParam, normalized: f
     .class("param-row");
 }
 
-// Main GUI builder
 pub fn build_gui(cx: &mut Context, params: Arc<KickParams>) {
     VStack::new(cx, |cx| {
-        // Header
         HStack::new(cx, |cx| {
             Label::new(cx, "DenseKick")
                 .font_size(28.0)
@@ -87,7 +90,6 @@ pub fn build_gui(cx: &mut Context, params: Arc<KickParams>) {
         })
         .class("header");
 
-        // Preset selector
         HStack::new(cx, |cx| {
             Label::new(cx, "Preset:").class("section-label");
             ComboBox::new(cx, params.preset.clone()).on_select(|cx, val| {
@@ -96,7 +98,6 @@ pub fn build_gui(cx: &mut Context, params: Arc<KickParams>) {
         })
         .class("preset-row");
 
-        // --- PITCH SECTION ---
         Label::new(cx, "PITCH").class("section-title");
         VStack::new(cx, |cx| {
             param_slider(
@@ -120,7 +121,6 @@ pub fn build_gui(cx: &mut Context, params: Arc<KickParams>) {
         })
         .class("section");
 
-        // --- AMP ENVELOPE ---
         Label::new(cx, "AMP ENVELOPE").class("section-title");
         VStack::new(cx, |cx| {
             param_slider(
@@ -139,7 +139,6 @@ pub fn build_gui(cx: &mut Context, params: Arc<KickParams>) {
         })
         .class("section");
 
-        // --- FILTER ---
         Label::new(cx, "FILTER").class("section-title");
         VStack::new(cx, |cx| {
             param_slider(
@@ -163,7 +162,6 @@ pub fn build_gui(cx: &mut Context, params: Arc<KickParams>) {
         })
         .class("section");
 
-        // --- NOISE ---
         Label::new(cx, "NOISE").class("section-title");
         VStack::new(cx, |cx| {
             HStack::new(cx, |cx| {
@@ -186,7 +184,6 @@ pub fn build_gui(cx: &mut Context, params: Arc<KickParams>) {
         })
         .class("section");
 
-        // --- OUTPUT ---
         Label::new(cx, "OUTPUT").class("section-title");
         VStack::new(cx, |cx| {
             param_slider(cx, "Drive", &params.drive, params.drive.normalized_value());
@@ -199,7 +196,6 @@ pub fn build_gui(cx: &mut Context, params: Arc<KickParams>) {
         })
         .class("section");
 
-        // --- SAFETY MONITOR ---
         Label::new(cx, "SAFETY MONITOR (Dense-Armor)").class("section-title");
         VStack::new(cx, |cx| {
             HStack::new(cx, |cx| {
@@ -224,7 +220,6 @@ pub fn build_gui(cx: &mut Context, params: Arc<KickParams>) {
     .class("main-container");
 }
 
-// CSS-in-Rust styles (Vizia usa styling simile CSS)
 pub fn style(cx: &mut Context) {
     cx.add_stylesheet(include_str!("style.css"))
         .expect("Failed to load stylesheet");
