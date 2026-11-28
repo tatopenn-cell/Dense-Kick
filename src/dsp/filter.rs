@@ -5,9 +5,17 @@
 use std::f32::consts::TAU;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum FilterType { Lowpass, Highpass, Bandpass }
+pub enum FilterType {
+    Lowpass,
+    Highpass,
+    Bandpass,
+}
 
-impl Default for FilterType { fn default() -> Self { FilterType::Lowpass } }
+impl Default for FilterType {
+    fn default() -> Self {
+        FilterType::Lowpass
+    }
+}
 
 pub struct SvFilter {
     filter_type: FilterType,
@@ -33,8 +41,14 @@ impl SvFilter {
             freq_hz,
             q: q.max(0.1),
             sample_rate,
-            g: 0.0, k: 0.0, a1: 0.0, a2: 0.0, a3: 0.0,
-            lp: 0.0, bp: 0.0, hp: 0.0,
+            g: 0.0,
+            k: 0.0,
+            a1: 0.0,
+            a2: 0.0,
+            a3: 0.0,
+            lp: 0.0,
+            bp: 0.0,
+            hp: 0.0,
         };
         f.update_coeffs();
         f
@@ -45,7 +59,9 @@ impl SvFilter {
         self.update_coeffs();
     }
 
-    pub fn set_type(&mut self, t: FilterType) { self.filter_type = t; }
+    pub fn set_type(&mut self, t: FilterType) {
+        self.filter_type = t;
+    }
 
     pub fn set_freq(&mut self, freq_hz: f32) {
         self.freq_hz = freq_hz.clamp(10.0, self.sample_rate * 0.45);
@@ -88,7 +104,11 @@ impl SvFilter {
         }
     }
 
-    pub fn reset(&mut self) { self.lp = 0.0; self.bp = 0.0; self.hp = 0.0; }
+    pub fn reset(&mut self) {
+        self.lp = 0.0;
+        self.bp = 0.0;
+        self.hp = 0.0;
+    }
 }
 
 #[cfg(test)]
@@ -101,9 +121,11 @@ mod tests {
         // Impulso
         let mut out = [0.0; 100];
         out[0] = f.process(1.0);
-        for i in 1..100 { out[i] = f.process(0.0); }
+        for i in 1..100 {
+            out[i] = f.process(0.0);
+        }
         // Energia deve concentrarsi nei bassi (non test rigoroso ma sanity)
-        assert!(out.iter().map(|x| x*x).sum::<f32>() > 0.0);
+        assert!(out.iter().map(|x| x * x).sum::<f32>() > 0.0);
     }
 
     #[test]

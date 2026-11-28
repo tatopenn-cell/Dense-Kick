@@ -13,7 +13,9 @@ pub enum Health {
 }
 
 impl Default for Health {
-    fn default() -> Self { Health::WarmingUp }
+    fn default() -> Self {
+        Health::WarmingUp
+    }
 }
 
 pub struct HealthMonitor {
@@ -66,9 +68,15 @@ impl HealthMonitor {
         };
     }
 
-    pub fn state(&self) -> Health { self.state }
-    pub fn recent_mean(&self) -> f32 { self.recent_mean }
-    pub fn baseline(&self) -> f32 { self.baseline }
+    pub fn state(&self) -> Health {
+        self.state
+    }
+    pub fn recent_mean(&self) -> f32 {
+        self.recent_mean
+    }
+    pub fn baseline(&self) -> f32 {
+        self.baseline
+    }
     pub fn reset(&mut self) {
         self.n = 0;
         self.recent_mean = 0.0;
@@ -157,11 +165,21 @@ impl SafetyGuard {
         }
     }
 
-    pub fn health(&self) -> Health { self.health.state() }
-    pub fn n_clipped(&self) -> u32 { self.n_clipped }
-    pub fn n_anomalies(&self) -> u32 { self.n_anomalies }
-    pub fn recent_mean(&self) -> f32 { self.health.recent_mean() }
-    pub fn baseline(&self) -> f32 { self.health.baseline() }
+    pub fn health(&self) -> Health {
+        self.health.state()
+    }
+    pub fn n_clipped(&self) -> u32 {
+        self.n_clipped
+    }
+    pub fn n_anomalies(&self) -> u32 {
+        self.n_anomalies
+    }
+    pub fn recent_mean(&self) -> f32 {
+        self.health.recent_mean()
+    }
+    pub fn baseline(&self) -> f32 {
+        self.health.baseline()
+    }
 
     pub fn reset(&mut self) {
         self.dc_state = 0.0;
@@ -172,9 +190,15 @@ impl SafetyGuard {
     }
 
     // Parametri runtime (per automazione)
-    pub fn set_max_peak(&mut self, v: f32) { self.max_peak = v.clamp(0.1, 10.0); }
-    pub fn set_dc_alpha(&mut self, v: f32) { self.dc_alpha = v.clamp(0.0, 0.9999); }
-    pub fn set_anomaly_threshold(&mut self, v: f32) { self.anomaly_threshold = v.max(0.0); }
+    pub fn set_max_peak(&mut self, v: f32) {
+        self.max_peak = v.clamp(0.1, 10.0);
+    }
+    pub fn set_dc_alpha(&mut self, v: f32) {
+        self.dc_alpha = v.clamp(0.0, 0.9999);
+    }
+    pub fn set_anomaly_threshold(&mut self, v: f32) {
+        self.anomaly_threshold = v.max(0.0);
+    }
 }
 
 #[cfg(test)]
@@ -184,7 +208,10 @@ mod tests {
     #[test]
     fn health_monitor_warmup() {
         let mut hm = HealthMonitor::new(10, 5, 2.0, 5.0);
-        for _ in 0..5 { hm.update(0.1); assert_eq!(hm.state(), Health::WarmingUp); }
+        for _ in 0..5 {
+            hm.update(0.1);
+            assert_eq!(hm.state(), Health::WarmingUp);
+        }
         hm.update(0.1); // 6° campione
         assert_eq!(hm.state(), Health::Nominal);
     }
@@ -192,8 +219,11 @@ mod tests {
     #[test]
     fn health_monitor_drift() {
         let mut hm = HealthMonitor::new(10, 2, 2.0, 5.0);
-        hm.update(0.1); hm.update(0.1); // baseline = 0.1
-        for _ in 0..10 { hm.update(0.25); } // 2.5x baseline → drifting
+        hm.update(0.1);
+        hm.update(0.1); // baseline = 0.1
+        for _ in 0..10 {
+            hm.update(0.25);
+        } // 2.5x baseline → drifting
         assert_eq!(hm.state(), Health::Drifting);
     }
 

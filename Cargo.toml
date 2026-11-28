@@ -13,12 +13,12 @@ crate-type = ["cdylib", "rlib"]
 name = "dense_kick"
 
 [dependencies]
-nih-plug = { version = "0.8", features = ["vst3", "clap", "standalone", "vizia"] }
-nih-plug-vizia = "0.8"
-fundsp = "0.17"
-atomic_float = "0.17"
+nih_plug = { git = "https://github.com/robbert-vdh/nih-plug", branch = "master", features = ["vst3", "standalone"] }
+nih_plug_vizia = { git = "https://github.com/robbert-vdh/nih-plug", branch = "master" }
+fundsp = "0.23"
+atomic_float = "1.1"
 ndarray = "0.16"
-realfft = "4.0"
+realfft = "3.5"
 rand = "0.8"
 rand_distr = "0.4"
 anyhow = "1.0"
@@ -33,11 +33,11 @@ codegen-units = 1
 panic = "abort"
 strip = "symbols"
 
-[features]
-default = ["vst3", "clap", "standalone"]
-vst3 = ["nih-plug/vst3"]
-clap = ["nih-plug/clap"]
-standalone = ["nih-plug/standalone"]
+
+
+
+
+
 [dev-dependencies]
 criterion = { version = "0.5", features = ["html_reports"] }
 hound = "3.5"
@@ -45,3 +45,13 @@ hound = "3.5"
 [[bench]]
 name = "dsp_bench"
 harness = false
+
+
+
+
+
+
+
+
+
+

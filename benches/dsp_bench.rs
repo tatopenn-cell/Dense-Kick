@@ -8,17 +8,17 @@ use dense_kick::dsp::KickEngine;
 fn bench_kick_engine(c: &mut Criterion) {
     let mut engine = KickEngine::new(44100.0);
     engine.trigger(1.0);
-    
+
     // Warmup
     let mut buf = [0.0f32; 512];
     engine.process_block(&mut buf);
-    
+
     c.bench_function("kick_engine_process_block_512", |b| {
         b.iter(|| {
             engine.process_block(black_box(&mut buf));
         });
     });
-    
+
     c.bench_function("kick_engine_process_block_64", |b| {
         let mut small_buf = [0.0f32; 64];
         b.iter(|| {
@@ -30,7 +30,7 @@ fn bench_kick_engine(c: &mut Criterion) {
 fn bench_safety_guard(c: &mut Criterion) {
     use dense_kick::dsp::SafetyGuard;
     let mut guard = SafetyGuard::new(44100.0);
-    
+
     c.bench_function("safety_guard_process", |b| {
         b.iter(|| {
             for i in 0..512 {
@@ -44,7 +44,7 @@ fn bench_safety_guard(c: &mut Criterion) {
 fn bench_health_monitor(c: &mut Criterion) {
     use dense_kick::dsp::HealthMonitor;
     let mut hm = HealthMonitor::new(100, 20, 2.0, 5.0);
-    
+
     c.bench_function("health_monitor_update", |b| {
         b.iter(|| {
             for i in 0..1000 {
@@ -54,5 +54,10 @@ fn bench_health_monitor(c: &mut Criterion) {
     });
 }
 
-criterion_group!(benches, bench_kick_engine, bench_safety_guard, bench_health_monitor);
+criterion_group!(
+    benches,
+    bench_kick_engine,
+    bench_safety_guard,
+    bench_health_monitor
+);
 criterion_main!(benches);

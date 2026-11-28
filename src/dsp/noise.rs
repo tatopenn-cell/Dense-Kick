@@ -5,9 +5,16 @@ use rand::Rng;
 use rand_distr::{Distribution, Normal};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum NoiseType { White, Pink }
+pub enum NoiseType {
+    White,
+    Pink,
+}
 
-impl Default for NoiseType { fn default() -> Self { NoiseType::White } }
+impl Default for NoiseType {
+    fn default() -> Self {
+        NoiseType::White
+    }
+}
 
 pub struct NoiseGenerator {
     noise_type: NoiseType,
@@ -28,8 +35,12 @@ impl NoiseGenerator {
         }
     }
 
-    pub fn set_type(&mut self, t: NoiseType) { self.noise_type = t; }
-    pub fn set_sample_rate(&mut self, sr: f32) { self.sample_rate = sr; }
+    pub fn set_type(&mut self, t: NoiseType) {
+        self.noise_type = t;
+    }
+    pub fn set_sample_rate(&mut self, sr: f32) {
+        self.sample_rate = sr;
+    }
 
     pub fn next_sample(&mut self) -> f32 {
         match self.noise_type {
@@ -48,7 +59,9 @@ impl NoiseGenerator {
         }
     }
 
-    pub fn reset(&mut self) { self.pink_state = [0.0; 7]; }
+    pub fn reset(&mut self) {
+        self.pink_state = [0.0; 7];
+    }
 }
 
 // Envelope dedicato per noise (più semplice, solo attack/decay)
@@ -65,8 +78,13 @@ pub struct NoiseEnvelope {
 impl NoiseEnvelope {
     pub fn new(attack_ms: f32, decay_ms: f32, sample_rate: f32) -> Self {
         let mut e = Self {
-            attack_ms, decay_ms, sample_rate,
-            level: 0.0, attack_rate: 0.0, decay_rate: 0.0, active: false,
+            attack_ms,
+            decay_ms,
+            sample_rate,
+            level: 0.0,
+            attack_rate: 0.0,
+            decay_rate: 0.0,
+            active: false,
         };
         e.recalc_rates();
         e
@@ -78,27 +96,53 @@ impl NoiseEnvelope {
         self.decay_rate = 1.0 / (self.decay_ms * sr / 1000.0).max(1.0);
     }
 
-    pub fn set_attack_ms(&mut self, ms: f32) { self.attack_ms = ms.max(0.0); self.recalc_rates(); }
-    pub fn set_decay_ms(&mut self, ms: f32) { self.decay_ms = ms.max(1.0); self.recalc_rates(); }
-    pub fn set_sample_rate(&mut self, sr: f32) { self.sample_rate = sr; self.recalc_rates(); }
+    pub fn set_attack_ms(&mut self, ms: f32) {
+        self.attack_ms = ms.max(0.0);
+        self.recalc_rates();
+    }
+    pub fn set_decay_ms(&mut self, ms: f32) {
+        self.decay_ms = ms.max(1.0);
+        self.recalc_rates();
+    }
+    pub fn set_sample_rate(&mut self, sr: f32) {
+        self.sample_rate = sr;
+        self.recalc_rates();
+    }
 
-    pub fn trigger(&mut self) { self.active = true; self.level = 0.0; }
-    pub fn release(&mut self) { self.active = false; }
+    pub fn trigger(&mut self) {
+        self.active = true;
+        self.level = 0.0;
+    }
+    pub fn release(&mut self) {
+        self.active = false;
+    }
 
     pub fn next_sample(&mut self) -> f32 {
-        if !self.active { return 0.0; }
+        if !self.active {
+            return 0.0;
+        }
         if self.level < 1.0 {
             self.level += self.attack_rate * (1.0 - self.level);
-            if self.level >= 0.999 { self.level = 1.0; }
+            if self.level >= 0.999 {
+                self.level = 1.0;
+            }
         } else {
             self.level -= self.decay_rate * self.level;
-            if self.level <= 0.001 { self.level = 0.0; self.active = false; }
+            if self.level <= 0.001 {
+                self.level = 0.0;
+                self.active = false;
+            }
         }
         self.level
     }
 
-    pub fn is_active(&self) -> bool { self.active }
-    pub fn reset(&mut self) { self.level = 0.0; self.active = false; }
+    pub fn is_active(&self) -> bool {
+        self.active
+    }
+    pub fn reset(&mut self) {
+        self.level = 0.0;
+        self.active = false;
+    }
 }
 
 #[cfg(test)]

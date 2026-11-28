@@ -2,7 +2,12 @@
 // ADSR envelope ottimizzato per kick: attack breve, decay lungo, sustain=0
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum AdsrState { Idle, Attack, Decay, Release }
+enum AdsrState {
+    Idle,
+    Attack,
+    Decay,
+    Release,
+}
 
 pub struct AdsrEnvelope {
     attack_ms: f32,
@@ -59,10 +64,21 @@ impl AdsrEnvelope {
         self.release_rate = 1.0 / (self.release_ms * sr / 1000.0).max(1.0);
     }
 
-    pub fn set_attack_ms(&mut self, ms: f32) { self.attack_ms = ms.max(0.0); self.recalc_rates(); }
-    pub fn set_decay_ms(&mut self, ms: f32) { self.decay_ms = ms.max(1.0); self.recalc_rates(); }
-    pub fn set_sustain(&mut self, level: f32) { self.sustain_level = level.clamp(0.0, 1.0); }
-    pub fn set_release_ms(&mut self, ms: f32) { self.release_ms = ms.max(1.0); self.recalc_rates(); }
+    pub fn set_attack_ms(&mut self, ms: f32) {
+        self.attack_ms = ms.max(0.0);
+        self.recalc_rates();
+    }
+    pub fn set_decay_ms(&mut self, ms: f32) {
+        self.decay_ms = ms.max(1.0);
+        self.recalc_rates();
+    }
+    pub fn set_sustain(&mut self, level: f32) {
+        self.sustain_level = level.clamp(0.0, 1.0);
+    }
+    pub fn set_release_ms(&mut self, ms: f32) {
+        self.release_ms = ms.max(1.0);
+        self.recalc_rates();
+    }
 
     pub fn trigger(&mut self) {
         self.state = AdsrState::Attack;
@@ -108,8 +124,13 @@ impl AdsrEnvelope {
         }
     }
 
-    pub fn is_active(&self) -> bool { self.state != AdsrState::Idle }
-    pub fn reset(&mut self) { self.state = AdsrState::Idle; self.level = 0.0; }
+    pub fn is_active(&self) -> bool {
+        self.state != AdsrState::Idle
+    }
+    pub fn reset(&mut self) {
+        self.state = AdsrState::Idle;
+        self.level = 0.0;
+    }
 }
 
 #[cfg(test)]
@@ -128,7 +149,9 @@ mod tests {
     fn adsr_completes() {
         let mut env = AdsrEnvelope::new(1.0, 10.0, 0.0, 1.0, 44100.0);
         env.trigger();
-        for _ in 0..5000 { env.next_sample(); }
+        for _ in 0..5000 {
+            env.next_sample();
+        }
         assert!(!env.is_active());
         assert!((env.next_sample() - 0.0).abs() < 0.001);
     }

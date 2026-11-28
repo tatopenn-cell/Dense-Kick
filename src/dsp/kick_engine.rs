@@ -1,7 +1,10 @@
 // src/dsp/kick_engine.rs
 // Catena completa: Osc → PitchEnv → AmpEnv → Filter (freq modulata) → Noise → Safety → Output
 
-use crate::dsp::{Oscillator, OscType, AdsrEnvelope, SvFilter, FilterType, NoiseGenerator, NoiseType, NoiseEnvelope, SafetyGuard, Health};
+use crate::dsp::{
+    AdsrEnvelope, FilterType, Health, NoiseEnvelope, NoiseGenerator, NoiseType, OscType,
+    Oscillator, SafetyGuard, SvFilter,
+};
 
 pub struct KickEngine {
     sample_rate: f32,
@@ -76,21 +79,59 @@ impl KickEngine {
     }
 
     // --- Parametri runtime (chiamati da Plugin params) ---
-    pub fn set_pitch_start(&mut self, hz: f32) { self.pitch_start_hz = hz.clamp(20.0, 200.0); self.rebuild_pitch_curve(); }
-    pub fn set_pitch_drop(&mut self, semitones: f32) { self.pitch_drop_semitones = semitones.clamp(0.0, 48.0); self.rebuild_pitch_curve(); }
-    pub fn set_pitch_decay(&mut self, ms: f32) { self.pitch_decay_ms = ms.clamp(1.0, 500.0); self.pitch_env.set_decay_ms(ms); self.rebuild_pitch_curve(); }
-    pub fn set_attack(&mut self, ms: f32) { self.amp_env.set_attack_ms(ms); }
-    pub fn set_decay(&mut self, ms: f32) { self.amp_env.set_decay_ms(ms); }
-    pub fn set_release(&mut self, ms: f32) { self.amp_env.set_release_ms(ms); }
-    pub fn set_filter_freq(&mut self, hz: f32) { self.filter_freq_hz = hz.clamp(50.0, 10000.0); self.filter.set_freq(hz); }
-    pub fn set_filter_q(&mut self, q: f32) { self.filter_q = q.clamp(0.1, 10.0); self.filter.set_q(q); }
-    pub fn set_filter_env_amount(&mut self, amt: f32) { self.filter_env_amount = amt.clamp(0.0, 1.0); }
-    pub fn set_noise_mix(&mut self, mix: f32) { self.noise_mix = mix.clamp(0.0, 1.0); }
-    pub fn set_noise_decay(&mut self, ms: f32) { self.noise_decay_ms = ms.clamp(1.0, 2000.0); self.noise_env.set_decay_ms(ms); }
-    pub fn set_noise_type(&mut self, t: NoiseType) { self.noise_type = t; self.noise_gen.set_type(t); }
-    pub fn set_drive_db(&mut self, db: f32) { self.drive_gain = 10_f32.powf(db.clamp(-24.0, 24.0) / 20.0); }
-    pub fn set_output_gain_db(&mut self, db: f32) { self.output_gain = 10_f32.powf(db.clamp(-24.0, 12.0) / 20.0); }
-    pub fn set_safety_enabled(&mut self, enabled: bool) { self.enable_safety = enabled; }
+    pub fn set_pitch_start(&mut self, hz: f32) {
+        self.pitch_start_hz = hz.clamp(20.0, 200.0);
+        self.rebuild_pitch_curve();
+    }
+    pub fn set_pitch_drop(&mut self, semitones: f32) {
+        self.pitch_drop_semitones = semitones.clamp(0.0, 48.0);
+        self.rebuild_pitch_curve();
+    }
+    pub fn set_pitch_decay(&mut self, ms: f32) {
+        self.pitch_decay_ms = ms.clamp(1.0, 500.0);
+        self.pitch_env.set_decay_ms(ms);
+        self.rebuild_pitch_curve();
+    }
+    pub fn set_attack(&mut self, ms: f32) {
+        self.amp_env.set_attack_ms(ms);
+    }
+    pub fn set_decay(&mut self, ms: f32) {
+        self.amp_env.set_decay_ms(ms);
+    }
+    pub fn set_release(&mut self, ms: f32) {
+        self.amp_env.set_release_ms(ms);
+    }
+    pub fn set_filter_freq(&mut self, hz: f32) {
+        self.filter_freq_hz = hz.clamp(50.0, 10000.0);
+        self.filter.set_freq(hz);
+    }
+    pub fn set_filter_q(&mut self, q: f32) {
+        self.filter_q = q.clamp(0.1, 10.0);
+        self.filter.set_q(q);
+    }
+    pub fn set_filter_env_amount(&mut self, amt: f32) {
+        self.filter_env_amount = amt.clamp(0.0, 1.0);
+    }
+    pub fn set_noise_mix(&mut self, mix: f32) {
+        self.noise_mix = mix.clamp(0.0, 1.0);
+    }
+    pub fn set_noise_decay(&mut self, ms: f32) {
+        self.noise_decay_ms = ms.clamp(1.0, 2000.0);
+        self.noise_env.set_decay_ms(ms);
+    }
+    pub fn set_noise_type(&mut self, t: NoiseType) {
+        self.noise_type = t;
+        self.noise_gen.set_type(t);
+    }
+    pub fn set_drive_db(&mut self, db: f32) {
+        self.drive_gain = 10_f32.powf(db.clamp(-24.0, 24.0) / 20.0);
+    }
+    pub fn set_output_gain_db(&mut self, db: f32) {
+        self.output_gain = 10_f32.powf(db.clamp(-24.0, 12.0) / 20.0);
+    }
+    pub fn set_safety_enabled(&mut self, enabled: bool) {
+        self.enable_safety = enabled;
+    }
 
     fn rebuild_pitch_curve(&mut self) {
         // Pre-calcola curva pitch per 2 secondi max
@@ -116,7 +157,7 @@ impl KickEngine {
     pub fn process_sample(&mut self) -> f32 {
         // Pitch envelope value (0..1)
         let pitch_env_val = self.pitch_env.next_sample();
-        
+
         // Frequenza corrente dalla curva precalcolata
         let freq = if self.pitch_curve_pos < self.pitch_curve.len() {
             self.pitch_curve[self.pitch_curve_pos]
@@ -176,10 +217,18 @@ impl KickEngine {
     }
 
     // --- Getter per UI/debug ---
-    pub fn safety_health(&self) -> Health { self.safety.health() }
-    pub fn safety_clipped(&self) -> u32 { self.safety.n_clipped() }
-    pub fn safety_anomalies(&self) -> u32 { self.safety.n_anomalies() }
-    pub fn is_active(&self) -> bool { self.amp_env.is_active() || self.noise_env.is_active() }
+    pub fn safety_health(&self) -> Health {
+        self.safety.health()
+    }
+    pub fn safety_clipped(&self) -> u32 {
+        self.safety.n_clipped()
+    }
+    pub fn safety_anomalies(&self) -> u32 {
+        self.safety.n_anomalies()
+    }
+    pub fn is_active(&self) -> bool {
+        self.amp_env.is_active() || self.noise_env.is_active()
+    }
 }
 
 #[cfg(test)]
@@ -201,13 +250,13 @@ mod tests {
         eng.trigger(0.5);
         let mut buf1 = [0.0; 100];
         eng.process_block(&mut buf1);
-        
+
         eng.trigger(1.0);
         let mut buf2 = [0.0; 100];
         eng.process_block(&mut buf2);
-        
-        let rms1: f32 = buf1.iter().map(|x| x*x).sum::<f32>().sqrt();
-        let rms2: f32 = buf2.iter().map(|x| x*x).sum::<f32>().sqrt();
+
+        let rms1: f32 = buf1.iter().map(|x| x * x).sum::<f32>().sqrt();
+        let rms2: f32 = buf2.iter().map(|x| x * x).sum::<f32>().sqrt();
         assert!(rms2 > rms1); // velocity 1.0 > 0.5
     }
 }

@@ -2,18 +2,18 @@
 // DenseKick: Kick drum synthesizer con primitive Dense-Armor (HealthMonitor, SafetyGuard)
 // Compila come VST3, CLAP, Standalone
 
+use atomic_float::AtomicF32;
 use nih_plug::prelude::*;
 use nih_plug_vizia::vizia::prelude::*;
 use std::sync::Arc;
-use atomic_float::AtomicF32;
 
 mod dsp;
-mod params;
 mod gui;
+mod params;
 
-use crate::dsp::{KickEngine, NoiseType, Health};
-use crate::params::{KickParams, PresetParam, NoiseTypeParam};
+use crate::dsp::{Health, KickEngine, NoiseType};
 use crate::gui::DenseKickGui;
+use crate::params::{KickParams, NoiseTypeParam, PresetParam};
 
 /// Struttura principale del plugin
 pub struct DenseKick {
@@ -156,7 +156,8 @@ impl DenseKick {
 // --- Entry points per formati ---
 impl ClapPlugin for DenseKick {
     const CLAP_ID: &'static str = "com.densearmor.densekick";
-    const CLAP_DESCRIPTION: Option<&'static str> = Some("Kick drum synthesizer with Dense-Armor safety primitives");
+    const CLAP_DESCRIPTION: Option<&'static str> =
+        Some("Kick drum synthesizer with Dense-Armor safety primitives");
     const CLAP_FEATURES: &'static [ClapFeature] = &[
         ClapFeature::Instrument,
         ClapFeature::Drum,

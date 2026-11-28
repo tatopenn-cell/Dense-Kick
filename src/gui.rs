@@ -1,10 +1,10 @@
 // src/gui.rs
 // GUI per DenseKick usando Vizia (incluso in nih-plug-vizia)
 
+use crate::params::{KickParams, NoiseTypeParam, PresetParam};
 use nih_plug_vizia::vizia::prelude::*;
 use nih_plug_vizia::vizia::vg::Paint;
 use std::sync::Arc;
-use crate::params::{KickParams, PresetParam, NoiseTypeParam};
 
 pub struct DenseKickGui {
     params: Arc<KickParams>,
@@ -26,7 +26,9 @@ impl DenseKickGui {
 }
 
 impl View for DenseKickGui {
-    fn element(&self) -> Option<&'static str> { Some("densekick-gui") }
+    fn element(&self) -> Option<&'static str> {
+        Some("densekick-gui")
+    }
 
     fn draw(&self, cx: &mut DrawContext, canvas: &mut Canvas) {
         // Background
@@ -65,7 +67,8 @@ fn param_slider(cx: &mut Context, label: &str, param: &FloatParam, normalized: f
                 param.set_normalized(val);
             });
         Label::new(cx, format!("{:.1}", param.value())).class("param-value");
-    }).class("param-row");
+    })
+    .class("param-row");
 }
 
 // Main GUI builder
@@ -81,40 +84,84 @@ pub fn build_gui(cx: &mut Context, params: Arc<KickParams>) {
                 .font_size(12.0)
                 .color(Color::rgb(120, 120, 130))
                 .class("version");
-        }).class("header");
+        })
+        .class("header");
 
         // Preset selector
         HStack::new(cx, |cx| {
             Label::new(cx, "Preset:").class("section-label");
-            ComboBox::new(cx, params.preset.clone())
-                .on_select(|cx, val| {
-                    params.apply_preset(val);
-                });
-        }).class("preset-row");
+            ComboBox::new(cx, params.preset.clone()).on_select(|cx, val| {
+                params.apply_preset(val);
+            });
+        })
+        .class("preset-row");
 
         // --- PITCH SECTION ---
         Label::new(cx, "PITCH").class("section-title");
         VStack::new(cx, |cx| {
-            param_slider(cx, "Start Freq", &params.pitch_start, params.pitch_start.normalized_value());
-            param_slider(cx, "Drop (semitones)", &params.pitch_drop, params.pitch_drop.normalized_value());
-            param_slider(cx, "Pitch Decay", &params.pitch_decay, params.pitch_decay.normalized_value());
-        }).class("section");
+            param_slider(
+                cx,
+                "Start Freq",
+                &params.pitch_start,
+                params.pitch_start.normalized_value(),
+            );
+            param_slider(
+                cx,
+                "Drop (semitones)",
+                &params.pitch_drop,
+                params.pitch_drop.normalized_value(),
+            );
+            param_slider(
+                cx,
+                "Pitch Decay",
+                &params.pitch_decay,
+                params.pitch_decay.normalized_value(),
+            );
+        })
+        .class("section");
 
         // --- AMP ENVELOPE ---
         Label::new(cx, "AMP ENVELOPE").class("section-title");
         VStack::new(cx, |cx| {
-            param_slider(cx, "Attack", &params.attack, params.attack.normalized_value());
+            param_slider(
+                cx,
+                "Attack",
+                &params.attack,
+                params.attack.normalized_value(),
+            );
             param_slider(cx, "Decay", &params.decay, params.decay.normalized_value());
-            param_slider(cx, "Release", &params.release, params.release.normalized_value());
-        }).class("section");
+            param_slider(
+                cx,
+                "Release",
+                &params.release,
+                params.release.normalized_value(),
+            );
+        })
+        .class("section");
 
         // --- FILTER ---
         Label::new(cx, "FILTER").class("section-title");
         VStack::new(cx, |cx| {
-            param_slider(cx, "Frequency", &params.filter_freq, params.filter_freq.normalized_value());
-            param_slider(cx, "Q", &params.filter_q, params.filter_q.normalized_value());
-            param_slider(cx, "Env Amount", &params.filter_env_amt, params.filter_env_amt.normalized_value());
-        }).class("section");
+            param_slider(
+                cx,
+                "Frequency",
+                &params.filter_freq,
+                params.filter_freq.normalized_value(),
+            );
+            param_slider(
+                cx,
+                "Q",
+                &params.filter_q,
+                params.filter_q.normalized_value(),
+            );
+            param_slider(
+                cx,
+                "Env Amount",
+                &params.filter_env_amt,
+                params.filter_env_amt.normalized_value(),
+            );
+        })
+        .class("section");
 
         // --- NOISE ---
         Label::new(cx, "NOISE").class("section-title");
@@ -122,17 +169,35 @@ pub fn build_gui(cx: &mut Context, params: Arc<KickParams>) {
             HStack::new(cx, |cx| {
                 Label::new(cx, "Type:").class("param-label");
                 ComboBox::new(cx, params.noise_type.clone());
-            }).class("param-row");
-            param_slider(cx, "Mix", &params.noise_mix, params.noise_mix.normalized_value());
-            param_slider(cx, "Decay", &params.noise_decay, params.noise_decay.normalized_value());
-        }).class("section");
+            })
+            .class("param-row");
+            param_slider(
+                cx,
+                "Mix",
+                &params.noise_mix,
+                params.noise_mix.normalized_value(),
+            );
+            param_slider(
+                cx,
+                "Decay",
+                &params.noise_decay,
+                params.noise_decay.normalized_value(),
+            );
+        })
+        .class("section");
 
         // --- OUTPUT ---
         Label::new(cx, "OUTPUT").class("section-title");
         VStack::new(cx, |cx| {
             param_slider(cx, "Drive", &params.drive, params.drive.normalized_value());
-            param_slider(cx, "Output Gain", &params.output_gain, params.output_gain.normalized_value());
-        }).class("section");
+            param_slider(
+                cx,
+                "Output Gain",
+                &params.output_gain,
+                params.output_gain.normalized_value(),
+            );
+        })
+        .class("section");
 
         // --- SAFETY MONITOR ---
         Label::new(cx, "SAFETY MONITOR (Dense-Armor)").class("section-title");
@@ -140,8 +205,9 @@ pub fn build_gui(cx: &mut Context, params: Arc<KickParams>) {
             HStack::new(cx, |cx| {
                 Checkbox::new(cx, params.safety_enabled.clone());
                 Label::new(cx, "Enable Safety Guard").class("checkbox-label");
-            }).class("checkbox-row");
-            
+            })
+            .class("checkbox-row");
+
             HStack::new(cx, |cx| {
                 Label::new(cx, "Health:").class("monitor-label");
                 Label::new(cx, "Nominal")
@@ -150,13 +216,16 @@ pub fn build_gui(cx: &mut Context, params: Arc<KickParams>) {
                     .class("health-value");
                 Label::new(cx, "| Clipped: 0").class("monitor-label");
                 Label::new(cx, "| Anomalies: 0").class("monitor-label");
-            }).class("monitor-row");
-        }).class("section safety-section");
-
-    }).class("main-container");
+            })
+            .class("monitor-row");
+        })
+        .class("section safety-section");
+    })
+    .class("main-container");
 }
 
 // CSS-in-Rust styles (Vizia usa styling simile CSS)
 pub fn style(cx: &mut Context) {
-    cx.add_stylesheet(include_str!("style.css")).expect("Failed to load stylesheet");
+    cx.add_stylesheet(include_str!("style.css"))
+        .expect("Failed to load stylesheet");
 }
