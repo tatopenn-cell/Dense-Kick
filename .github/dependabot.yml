@@ -1,0 +1,49 @@
+# .github/dependabot.yml
+# Aggiornamenti automatici dipendenze Rust + GitHub Actions
+
+version: 2
+updates:
+  # Rust dependencies
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "rust"
+    groups:
+      rust-dev:
+        patterns:
+          - "clippy*"
+          - "rustfmt*"
+      audio-dsp:
+        patterns:
+          - "fundsp*"
+          - "nih-plug*"
+          - "atomic_float*"
+      ui:
+        patterns:
+          - "nih-plug-vizia*"
+          - "vizia*"
+      utils:
+        patterns:
+          - "rand*"
+          - "anyhow*"
+          - "thiserror*"
+          - "log*"
+          - "env_logger*"
+
+  # GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:30"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "github-actions"
