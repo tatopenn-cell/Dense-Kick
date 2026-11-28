@@ -1,4 +1,4 @@
-﻿name: Build DenseKick VST3/CLAP/Standalone
+name: Build DenseKick VST3/CLAP/Standalone
 
 on:
   push:
@@ -208,6 +208,9 @@ jobs:
         with:
           files: artifacts/*.zip
           generate_release_notes: true
+
+
+
 
 
 
