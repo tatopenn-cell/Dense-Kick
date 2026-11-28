@@ -1,9 +1,9 @@
-name: Build DenseKick VST3/CLAP/Standalone
+﻿name: Build DenseKick VST3/CLAP/Standalone
 
 on:
   push:
     branches: [main, master]
-    tags: ['v*']
+    tags: [''v*'']
   pull_request:
     branches: [main, master]
   workflow_dispatch:
@@ -29,7 +29,7 @@ jobs:
         run: cargo clippy --all-targets --all-features -- -D warnings 2>&1 | head -100
 
   build-linux:
-    name: Linux (VST3 + CLAP + Standalone)
+    name: Linux (VST3 + Standalone)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: lint
@@ -69,7 +69,7 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
         with:
-          key: "linux-${{ hashFiles('Cargo.lock') }}"
+          key: "linux-${{ hashFiles(''Cargo.lock'') }}"
       
       - name: Build release
         run: cargo build --release --features vst3,standalone --verbose 2>&1 | tail -100
@@ -98,8 +98,8 @@ jobs:
           path: artifacts/linux/
           retention-days: 30
 
-    build-windows:
-    name: Windows (VST3 + CLAP + Standalone .exe)
+  build-windows:
+    name: Windows (VST3 + Standalone .exe)
     runs-on: windows-latest
     timeout-minutes: 30
     needs: lint
@@ -114,7 +114,7 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
         with:
-          key: "windows-${{ hashFiles('Cargo.lock') }}"
+          key: "windows-${{ hashFiles(''Cargo.lock'') }}"
       
       - name: Build release
         run: cargo build --release --features vst3,standalone --verbose 2>&1 | tail -100
@@ -141,7 +141,7 @@ jobs:
           retention-days: 30
 
   build-macos:
-    name: macOS (VST3 + CLAP + Standalone)
+    name: macOS (VST3 + Standalone)
     runs-on: macos-latest
     timeout-minutes: 30
     needs: lint
@@ -156,7 +156,7 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
         with:
-          key: "macos-${{ hashFiles('Cargo.lock') }}"
+          key: "macos-${{ hashFiles(''Cargo.lock'') }}"
       
       - name: Build release
         run: cargo build --release --features vst3,standalone --verbose 2>&1 | tail -100
@@ -185,7 +185,7 @@ jobs:
   release:
     name: Create Release
     needs: [build-linux, build-windows, build-macos]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, ''refs/tags/v'')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -208,11 +208,3 @@ jobs:
         with:
           files: artifacts/*.zip
           generate_release_notes: true
-
-
-
-
-
-
-
-
