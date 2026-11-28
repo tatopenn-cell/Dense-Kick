@@ -6,17 +6,33 @@ on:
     tags: ['v*']
   pull_request:
     branches: [main, master]
-  workflow_dispatch:  # Build manuale da UI GitHub
+  workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: "-C target-cpu=x86-64-v2"
 
 jobs:
+  lint:
+    name: Lint (clippy + fmt)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --all-targets --all-features -- -D warnings
+
   build-linux:
     name: Linux (VST3 + CLAP + Standalone)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    needs: lint
     steps:
       - uses: actions/checkout@v4
       
@@ -53,9 +69,19 @@ jobs:
       - name: Package artifacts
         run: |
           mkdir -p artifacts/linux
-          cp -r target/release/vst3/DenseKick.vst3 artifacts/linux/ 2>/dev/null || true
-          cp -r target/release/clap/DenseKick.clap artifacts/linux/ 2>/dev/null || true
-          cp target/release/dense_kick artifacts/linux/DenseKick-standalone 2>/dev/null || true
+          # VST3
+          if [ -d target/release/vst3/DenseKick.vst3 ]; then
+            cp -r target/release/vst3/DenseKick.vst3 artifacts/linux/
+          fi
+          # CLAP
+          if [ -d target/release/clap/DenseKick.clap ]; then
+            cp -r target/release/clap/DenseKick.clap artifacts/linux/
+          fi
+          # Standalone - rinomina per consistenza
+          if [ -f target/release/dense_kick ]; then
+            cp target/release/dense_kick artifacts/linux/DenseKick-standalone
+            chmod +x artifacts/linux/DenseKick-standalone
+          fi
       
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
@@ -68,6 +94,7 @@ jobs:
     name: Windows (VST3 + CLAP + Standalone .exe)
     runs-on: windows-latest
     timeout-minutes: 30
+    needs: lint
     steps:
       - uses: actions/checkout@v4
       
@@ -87,9 +114,15 @@ jobs:
       - name: Package artifacts
         run: |
           mkdir artifacts\windows
-          xcopy target\release\vst3\DenseKick.vst3 artifacts\windows\ /E /I /Y 2>nul || exit 0
-          xcopy target\release\clap\DenseKick.clap artifacts\windows\ /E /I /Y 2>nul || exit 0
-          copy target\release\dense_kick.exe artifacts\windows\DenseKick.exe 2>nul || exit 0
+          if exist target\release\vst3\DenseKick.vst3 (
+            xcopy target\release\vst3\DenseKick.vst3 artifacts\windows\ /E /I /Y
+          )
+          if exist target\release\clap\DenseKick.clap (
+            xcopy target\release\clap\DenseKick.clap artifacts\windows\ /E /I /Y
+          )
+          if exist target\release\dense_kick.exe (
+            copy target\release\dense_kick.exe artifacts\windows\DenseKick.exe
+          )
       
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
@@ -102,6 +135,7 @@ jobs:
     name: macOS (VST3 + CLAP + Standalone)
     runs-on: macos-latest
     timeout-minutes: 30
+    needs: lint
     steps:
       - uses: actions/checkout@v4
       
@@ -121,9 +155,16 @@ jobs:
       - name: Package artifacts
         run: |
           mkdir -p artifacts/macos
-          cp -r target/release/vst3/DenseKick.vst3 artifacts/macos/ 2>/dev/null || true
-          cp -r target/release/clap/DenseKick.clap artifacts/macos/ 2>/dev/null || true
-          cp target/release/dense_kick artifacts/macos/DenseKick-standalone 2>/dev/null || true
+          if [ -d target/release/vst3/DenseKick.vst3 ]; then
+            cp -r target/release/vst3/DenseKick.vst3 artifacts/macos/
+          fi
+          if [ -d target/release/clap/DenseKick.clap ]; then
+            cp -r target/release/clap/DenseKick.clap artifacts/macos/
+          fi
+          if [ -f target/release/dense_kick ]; then
+            cp target/release/dense_kick artifacts/macos/DenseKick-standalone
+            chmod +x artifacts/macos/DenseKick-standalone
+          fi
       
       - name: Upload macOS artifacts
         uses: actions/upload-artifact@v4
