@@ -38,3 +38,10 @@ default = ["vst3", "clap", "standalone"]
 vst3 = ["nih-plug/vst3"]
 clap = ["nih-plug/clap"]
 standalone = ["nih-plug/standalone"]
+[dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }
+hound = "3.5"
+
+[[bench]]
+name = "dsp_bench"
+harness = false
