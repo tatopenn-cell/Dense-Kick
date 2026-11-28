@@ -3,7 +3,7 @@
 on:
   push:
     branches: [main, master]
-    tags: [''v*'']
+    tags: ['v*']
   pull_request:
     branches: [main, master]
   workflow_dispatch:
@@ -208,3 +208,4 @@ jobs:
         with:
           files: artifacts/*.zip
           generate_release_notes: true
+
