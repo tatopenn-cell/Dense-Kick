@@ -1,4 +1,4 @@
-﻿// src/lib.rs
+// src/lib.rs
 // DenseKick: Kick drum synthesizer con primitive Dense-Armor (HealthMonitor, SafetyGuard)
 // Compila come VST3, CLAP, Standalone
 
@@ -18,7 +18,6 @@ use crate::params::{KickParams, NoiseTypeParam, PresetParam};
 pub struct DenseKick {
     params: Arc<KickParams>,
     engine: KickEngine,
-    // Per gestione preset change
     last_preset: PresetParam,
 }
 
@@ -29,15 +28,15 @@ impl Default for DenseKick {
 }
 
 impl Plugin for DenseKick {
-    const NAME: &'static str = \"DenseKick\";
-    const VENDOR: &'static str = \"DenseArmor\";
-    const URL: &'static str = \"https://github.com/tatopenn-cell/Dense-Armor\";
-    const EMAIL: &'static str = \"densearmor@example.com\";
-    const VERSION: &'static str = \"0.1.0\";
+    const NAME: &'static str = "DenseKick";
+    const VENDOR: &'static str = "DenseArmor";
+    const URL: &'static str = "https://github.com/tatopenn-cell/Dense-Armor";
+    const EMAIL: &'static str = "densearmor@example.com";
+    const VERSION: &'static str = "0.1.0";
     const AUDIO_IO_LAYOUTS: &'static [AudioIOLayout] = &[
         AudioIOLayout {
             main_input_channels: NonZeroU32::new(1),
-            main_output_channels: NonZeroU32::new(2), // Stereo out (mono kick duplicato)
+            main_output_channels: NonZeroU32::new(2),
             ..AudioIOLayout::const_default()
         },
         AudioIOLayout {
@@ -52,9 +51,8 @@ impl Plugin for DenseKick {
     type BackgroundTask = ();
 
     fn new(params: Arc<KickParams>) -> Self {
-        let sample_rate = 44100.0; // Verra aggiornato in initialize
+        let sample_rate = 44100.0;
         let engine = KickEngine::new(sample_rate);
-        // Applica preset default
         params.apply_preset(PresetParam::Kick909);
         Self {
             params: params.clone(),
@@ -77,7 +75,6 @@ impl Plugin for DenseKick {
         _aux: &mut AuxiliaryBuffers,
         context: &mut ProcessContext<Self::SysExMessage>,
     ) {
-        // Gestione preset change
         let current_preset = self.params.preset.value();
         if current_preset != self.last_preset {
             self.params.apply_preset(current_preset);
@@ -85,32 +82,25 @@ impl Plugin for DenseKick {
             self.last_preset = current_preset;
         }
 
-        // Sincronizza parametri che cambiano per-sample (automation)
         self.sync_engine_from_params();
 
-        // Processa MIDI
         for event in context.transport().incoming_midi.iter() {
             match event.message {
                 NoteEvent::NoteOn { note, velocity, .. } if velocity > 0 => {
-                    // Scala pitch per nota MIDI (C1=36 -> ~65Hz, C2=48 -> ~130Hz)
                     let base_freq = 440.0 * 2.0_f32.powf((note as f32 - 69.0) / 12.0);
                     self.engine.set_pitch_start(base_freq);
                     self.engine.trigger(velocity as f32 / 127.0);
                 }
-                NoteEvent::NoteOff { .. } => {
-                    // Opzionale: release su note-off
-                }
+                NoteEvent::NoteOff { .. } => {}
                 _ => {}
             }
         }
 
-        // Processa audio - usa channel 0 come output principale
         let num_channels = buffer.channels();
         if num_channels > 0 {
             let output = buffer.channel(0);
             self.engine.process_block(output);
 
-            // Duplica a canale 2 (stereo)
             if num_channels > 1 {
                 let ch1 = buffer.channel(0);
                 let ch2 = buffer.channel(1);
@@ -120,11 +110,10 @@ impl Plugin for DenseKick {
             }
         }
 
-        // Clear input se presente (siamo synth)
         for channel_idx in 0..buffer.channels() {
             if let Some(channel) = buffer.channel(channel_idx) {
                 for sample in channel.iter_mut() {
-                    *sample = 0.0; // Ignora input
+                    *sample = 0.0;
                 }
             }
         }
@@ -136,7 +125,6 @@ impl Plugin for DenseKick {
 }
 
 impl DenseKick {
-    /// Sincronizza engine dai parametri (chiamato ogni process block per automation)
     fn sync_engine_from_params(&mut self) {
         let p = &self.params;
         self.engine.set_pitch_start(p.pitch_start.value());
@@ -157,11 +145,10 @@ impl DenseKick {
     }
 }
 
-// --- Entry points per formati ---
 impl ClapPlugin for DenseKick {
-    const CLAP_ID: &'static str = \"com.densearmor.densekick\";
+    const CLAP_ID: &'static str = "com.densearmor.densekick";
     const CLAP_DESCRIPTION: Option<&'static str> =
-        Some(\"Kick drum synthesizer with Dense-Armor safety primitives\");
+        Some("Kick drum synthesizer with Dense-Armor safety primitives");
     const CLAP_FEATURES: &'static [ClapFeature] = &[
         ClapFeature::Instrument,
         ClapFeature::Drum,
@@ -170,7 +157,7 @@ impl ClapPlugin for DenseKick {
 }
 
 impl Vst3Plugin for DenseKick {
-    const VST3_CLASS_ID: [u8; 16] = *b\"DenseKickPlugin\"; // 16 bytes
+    const VST3_CLASS_ID: [u8; 16] = *b"DenseKickPlugin";
     const VST3_SUBCATEGORIES: &'static [Vst3SubCategory] = &[
         Vst3SubCategory::Instrument,
         Vst3SubCategory::Drum,
