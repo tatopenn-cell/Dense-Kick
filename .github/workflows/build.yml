@@ -72,7 +72,7 @@ jobs:
           key: "linux-${{ hashFiles('Cargo.lock') }}"
       
       - name: Build release
-        run: cargo build --release --features vst3,clap,standalone --verbose 2>&1 | tail -100
+        run: cargo build --release --features vst3,standalone --verbose 2>&1 | tail -100
       
       - name: Package artifacts
         run: |
@@ -98,7 +98,7 @@ jobs:
           path: artifacts/linux/
           retention-days: 30
 
-  build-windows:
+    build-windows:
     name: Windows (VST3 + CLAP + Standalone .exe)
     runs-on: windows-latest
     timeout-minutes: 30
@@ -117,20 +117,21 @@ jobs:
           key: "windows-${{ hashFiles('Cargo.lock') }}"
       
       - name: Build release
-        run: cargo build --release --features vst3,clap,standalone --verbose 2>&1 | tail -100
+        run: cargo build --release --features vst3,standalone --verbose 2>&1 | tail -100
       
       - name: Package artifacts
+        shell: bash
         run: |
-          mkdir artifacts\windows
-          if exist target\release\vst3\DenseKick.vst3 (
-            xcopy target\release\vst3\DenseKick.vst3 artifacts\windows\ /E /I /Y
-          )
-          if exist target\release\clap\DenseKick.clap (
-            xcopy target\release\clap\DenseKick.clap artifacts\windows\ /E /I /Y
-          )
-          if exist target\release\dense_kick.exe (
-            copy target\release\dense_kick.exe artifacts\windows\DenseKick.exe
-          )
+          mkdir -p artifacts/windows
+          if [ -d target/release/vst3/DenseKick.vst3 ]; then
+            cp -r target/release/vst3/DenseKick.vst3 artifacts/windows/
+          fi
+          if [ -d target/release/clap/DenseKick.clap ]; then
+            cp -r target/release/clap/DenseKick.clap artifacts/windows/
+          fi
+          if [ -f target/release/dense_kick.exe ]; then
+            cp target/release/dense_kick.exe artifacts/windows/DenseKick.exe
+          fi
       
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
@@ -158,7 +159,7 @@ jobs:
           key: "macos-${{ hashFiles('Cargo.lock') }}"
       
       - name: Build release
-        run: cargo build --release --features vst3,clap,standalone --verbose 2>&1 | tail -100
+        run: cargo build --release --features vst3,standalone --verbose 2>&1 | tail -100
       
       - name: Package artifacts
         run: |
@@ -207,6 +208,10 @@ jobs:
         with:
           files: artifacts/*.zip
           generate_release_notes: true
+
+
+
+
 
 
 
