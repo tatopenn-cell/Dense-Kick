@@ -84,7 +84,7 @@ jobs:
           fi
       
       - name: Upload Linux artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: DenseKick-Linux
           path: artifacts/linux/
@@ -125,7 +125,7 @@ jobs:
           )
       
       - name: Upload Windows artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: DenseKick-Windows
           path: artifacts/windows/
@@ -167,7 +167,7 @@ jobs:
           fi
       
       - name: Upload macOS artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: DenseKick-macOS
           path: artifacts/macos/
