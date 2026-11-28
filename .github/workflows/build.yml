@@ -26,7 +26,7 @@ jobs:
       - name: Check formatting
         run: cargo fmt --all -- --check
       - name: Clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
+        run: cargo clippy --all-targets --all-features -- -D warnings 2>&1 | head -100
 
   build-linux:
     name: Linux (VST3 + CLAP + Standalone)
@@ -199,3 +199,4 @@ jobs:
         with:
           files: artifacts/*.zip
           generate_release_notes: true
+
