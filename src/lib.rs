@@ -1,8 +1,7 @@
-// src/lib.rs
+﻿// src/lib.rs
 // DenseKick: Kick drum synthesizer con primitive Dense-Armor (HealthMonitor, SafetyGuard)
 // Compila come VST3, CLAP, Standalone
 
-use atomic_float::AtomicF32;
 use nih_plug::prelude::*;
 use nih_plug_vizia::vizia::prelude::*;
 use std::sync::Arc;
@@ -30,11 +29,11 @@ impl Default for DenseKick {
 }
 
 impl Plugin for DenseKick {
-    const NAME: &'static str = "DenseKick";
-    const VENDOR: &'static str = "DenseArmor";
-    const URL: &'static str = "https://github.com/tatopenn-cell/Dense-Armor";
-    const EMAIL: &'static str = "densearmor@example.com";
-    const VERSION: &'static str = "0.1.0";
+    const NAME: &'static str = \"DenseKick\";
+    const VENDOR: &'static str = \"DenseArmor\";
+    const URL: &'static str = \"https://github.com/tatopenn-cell/Dense-Armor\";
+    const EMAIL: &'static str = \"densearmor@example.com\";
+    const VERSION: &'static str = \"0.1.0\";
     const AUDIO_IO_LAYOUTS: &'static [AudioIOLayout] = &[
         AudioIOLayout {
             main_input_channels: NonZeroU32::new(1),
@@ -53,8 +52,8 @@ impl Plugin for DenseKick {
     type BackgroundTask = ();
 
     fn new(params: Arc<KickParams>) -> Self {
-        let sample_rate = 44100.0; // Verrà aggiornato in initialize
-        let mut engine = KickEngine::new(sample_rate);
+        let sample_rate = 44100.0; // Verra aggiornato in initialize
+        let engine = KickEngine::new(sample_rate);
         // Applica preset default
         params.apply_preset(PresetParam::Kick909);
         Self {
@@ -92,36 +91,41 @@ impl Plugin for DenseKick {
         // Processa MIDI
         for event in context.transport().incoming_midi.iter() {
             match event.message {
-                MidiMessage::NoteOn { note, velocity, .. } if velocity > 0 => {
+                NoteEvent::NoteOn { note, velocity, .. } if velocity > 0 => {
                     // Scala pitch per nota MIDI (C1=36 -> ~65Hz, C2=48 -> ~130Hz)
                     let base_freq = 440.0 * 2.0_f32.powf((note as f32 - 69.0) / 12.0);
                     self.engine.set_pitch_start(base_freq);
                     self.engine.trigger(velocity as f32 / 127.0);
                 }
-                MidiMessage::NoteOff { note, .. } => {
+                NoteEvent::NoteOff { .. } => {
                     // Opzionale: release su note-off
                 }
                 _ => {}
             }
         }
 
-        // Processa audio
-        let output = buffer.iter_mut().next().unwrap(); // Primo canale out
-        self.engine.process_block(output);
+        // Processa audio - usa channel 0 come output principale
+        let num_channels = buffer.channels();
+        if num_channels > 0 {
+            let output = buffer.channel(0);
+            self.engine.process_block(output);
 
-        // Duplica a canale 2 (stereo)
-        if buffer.channels() > 1 {
-            let ch1 = buffer.channel(0);
-            let ch2 = buffer.channel(1);
-            for (a, b) in ch1.iter().zip(ch2.iter_mut()) {
-                *b = *a;
+            // Duplica a canale 2 (stereo)
+            if num_channels > 1 {
+                let ch1 = buffer.channel(0);
+                let ch2 = buffer.channel(1);
+                for (a, b) in ch1.iter().zip(ch2.iter_mut()) {
+                    *b = *a;
+                }
             }
         }
 
         // Clear input se presente (siamo synth)
-        for channel in buffer.iter_mut() {
-            for sample in channel.iter_mut() {
-                *sample = 0.0; // Ignora input
+        for channel_idx in 0..buffer.channels() {
+            if let Some(channel) = buffer.channel(channel_idx) {
+                for sample in channel.iter_mut() {
+                    *sample = 0.0; // Ignora input
+                }
             }
         }
     }
@@ -155,9 +159,9 @@ impl DenseKick {
 
 // --- Entry points per formati ---
 impl ClapPlugin for DenseKick {
-    const CLAP_ID: &'static str = "com.densearmor.densekick";
+    const CLAP_ID: &'static str = \"com.densearmor.densekick\";
     const CLAP_DESCRIPTION: Option<&'static str> =
-        Some("Kick drum synthesizer with Dense-Armor safety primitives");
+        Some(\"Kick drum synthesizer with Dense-Armor safety primitives\");
     const CLAP_FEATURES: &'static [ClapFeature] = &[
         ClapFeature::Instrument,
         ClapFeature::Drum,
@@ -166,7 +170,7 @@ impl ClapPlugin for DenseKick {
 }
 
 impl Vst3Plugin for DenseKick {
-    const VST3_CLASS_ID: [u8; 16] = *b"DenseKickPlugIn";
+    const VST3_CLASS_ID: [u8; 16] = *b\"DenseKickPlugin\"; // 16 bytes
     const VST3_SUBCATEGORIES: &'static [Vst3SubCategory] = &[
         Vst3SubCategory::Instrument,
         Vst3SubCategory::Drum,
